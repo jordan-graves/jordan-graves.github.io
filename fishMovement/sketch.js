@@ -378,6 +378,7 @@ function spawnStream(x, y, px, py, heldTime, isPressed, speed, touchCount) {
   }
 }
 
+
 function touchStarted() {
   return false;
 }
