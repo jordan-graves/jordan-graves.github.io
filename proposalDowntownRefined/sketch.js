@@ -4,6 +4,9 @@ let backGfx;
 const W = 1720;
 const H = 900;
 const SEGMENTS = 8;
+let svgOverlay = null;
+
+const SVG_PATH = "overlay.svg"; // Replace with your SVG path or URL
 
 // Customize fill colors per top and bottom triangle (one per segment/fold panel)
 const topCapColors = [
@@ -64,10 +67,17 @@ const frontColors = [
   [141, 222, 93],  // Lime (#8dde5d)
 ];
 
-function setup() {
+async function setup() {
   createCanvas(windowWidth, windowHeight, WEBGL);
   textureMode(NORMAL);
   noStroke();
+
+  try {
+    svgOverlay = await loadImage(SVG_PATH); //
+  } catch (err) {
+    console.warn("Failed to load SVG overlay:", SVG_PATH, err);
+    svgOverlay = null;
+  }
 
   frontGfx = createGraphics(W, H);
   backGfx = createGraphics(W, H);
@@ -226,7 +236,16 @@ function draw() {
   vertex(-W / 2, H / 2, 0, 0, 1);
   endShape();
 
+
+ 
+
   gl.depthMask(true);
+  pop();
+
+  push();
+  translate(0,0,0.5);
+    texture(svgOverlay);
+    rect(-754,350,280*0.85,100*0.85);
   pop();
 }
 
@@ -294,15 +313,15 @@ function drawFrontTexture(pg) {
       } else if (x < 4 * refW / 16 && x > 0 * refW / 16) {
         col = frontColors[0];
         weight = 1.75;
-        px = x * sx;
+        px = (x+r) * sx;
       } else if (x < 8 * refW / 16 && x > 6 * refW / 16) {
         col = frontColors[2];
         weight = 1.75;
-        px = x * sx;
+        px = (x+r) * sx;
       } else if (x < 14 * refW / 16 && x > 12 * refW / 16) {
         col = frontColors[4];
         weight = 1.75;
-        px = x * sx;
+        px = (x+r) * sx;
       }
 
            let inRange = !(r >= -1 && r <= 1) || weight==3;
@@ -327,6 +346,9 @@ function drawFrontTexture(pg) {
         pg.endShape();
         shapeOpen = false;
       }
+      if (x>50&x<170 && y > 790/2 ) {
+        break;
+      }
     }
 
     if (shapeOpen) {
@@ -334,6 +356,9 @@ function drawFrontTexture(pg) {
       shapeOpen = false;
     }
   }
+
+  
+
 }
 
 function calcR(x, y, refW) {
